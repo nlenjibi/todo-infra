@@ -1,0 +1,83 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: BEM13 ECS CICD | Stack 12 — ElastiCache Redis replication group in dedicated private subnets
+
+Parameters:
+  Environment:
+    Type: String
+    AllowedValues: [dev, test, prod]
+  ProjectName:
+    Type: String
+    Default: bem15
+  CacheNodeType:
+    Type: String
+    Default: cache.t3.micro
+  EngineVersion:
+    Type: String
+    Default: '7.1'
+
+Resources:
+
+  # ── ElastiCache Subnet Group ───────────────────────────────────
+  # Uses dedicated Redis subnets — separate from ECS and RDS subnets.
+  RedisSubnetGroup:
+    Type: AWS::ElastiCache::SubnetGroup
+    Properties:
+      CacheSubnetGroupName: !Sub "${Environment}-${ProjectName}-redis-subnet-group"
+      Description: !Sub "${Environment}-${ProjectName} Redis subnet group"
+      SubnetIds:
+        - Fn::ImportValue: !Sub "${Environment}-${ProjectName}-RedisPrivateSubnet1Id"
+        - Fn::ImportValue: !Sub "${Environment}-${ProjectName}-RedisPrivateSubnet2Id"
+      Tags:
+        - Key: Name
+          Value: !Sub "${Environment}-${ProjectName}-redis-subnet-group"
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: ManagedBy
+          Value: CloudFormation-GitSync
+
+  # ── ElastiCache Redis Replication Group ────────────────────────
+  # Single-node (NumCacheClusters: 1) with auto-failover disabled for
+  # cost efficiency. Subnets span two AZs for subnet group compliance.
+  # At-rest encryption enabled; in-transit disabled for simplicity
+  # (traffic stays within VPC private subnets).
+  RedisCluster:
+    Type: AWS::ElastiCache::ReplicationGroup
+    Properties:
+      ReplicationGroupDescription: !Sub "${Environment}-${ProjectName} Redis cache"
+      AutomaticFailoverEnabled: false
+      NumCacheClusters: 1
+      CacheNodeType: !Ref CacheNodeType
+      Engine: redis
+      EngineVersion: !Ref EngineVersion
+      CacheSubnetGroupName: !Ref RedisSubnetGroup
+      SecurityGroupIds:
+        - Fn::ImportValue: !Sub "${Environment}-${ProjectName}-RedisSgId"
+      AtRestEncryptionEnabled: true
+      TransitEncryptionEnabled: false
+      Tags:
+        - Key: Name
+          Value: !Sub "${Environment}-${ProjectName}-redis"
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: ManagedBy
+          Value: CloudFormation-GitSync
+
+Outputs:
+  RedisEndpoint:
+    Value: !GetAtt RedisCluster.PrimaryEndPoint.Address
+    Export:
+      Name: !Sub "${Environment}-${ProjectName}-RedisEndpoint"
+
+  RedisPort:
+    Value: !GetAtt RedisCluster.PrimaryEndPoint.Port
+    Export:
+      Name: !Sub "${Environment}-${ProjectName}-RedisPort"
+
+  RedisReplicationGroupId:
+    Value: !Ref RedisCluster
+    Export:
+      Name: !Sub "${Environment}-${ProjectName}-RedisReplicationGroupId"
