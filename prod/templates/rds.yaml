@@ -1,5 +1,5 @@
 AWSTemplateFormatVersion: '2010-09-09'
-Description: BEM13 ECS CICD | Stack 10 of 11 — RDS PostgreSQL, DB subnet group, RDS SG, Secrets Manager
+Description: BEM15 ECS CICD | Stack 10 of 11 — RDS PostgreSQL, DB subnet group, RDS SG, Secrets Manager
 
 Parameters:
   Environment:
