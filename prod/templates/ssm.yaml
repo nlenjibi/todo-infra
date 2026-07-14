@@ -56,6 +56,19 @@ Resources:
         Project: !Ref ProjectName
         ManagedBy: CloudFormation-GitSync
 
+  DbSecretArnParam:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: !Sub "/${ProjectName}/${Environment}/db/secret-arn"
+      Type: String
+      Description: Secrets Manager ARN for RDS credentials — read by CI to populate the ECS task definition's secrets.valueFrom
+      Value:
+        Fn::ImportValue: !Sub "${Environment}-${ProjectName}-DBSecretArn"
+      Tags:
+        Environment: !Ref Environment
+        Project: !Ref ProjectName
+        ManagedBy: CloudFormation-GitSync
+
   ArtifactsBucketParam:
     Type: AWS::SSM::Parameter
     Properties:
