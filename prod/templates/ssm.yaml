@@ -1,11 +1,12 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Description: >
   BEM13 ECS CICD | Stack 11 of 11 — SSM Parameter Store.
-  Centralises all deployment config. GitHub Actions reads role ARNs,
-  bucket name, and DB secret ARN from here via OIDC-authenticated API
-  calls. Runtime values (spring profile, DB host, Redis host) are
-  resolved by ECS at task launch via secrets.valueFrom — CI never
-  touches those values.
+  Centralises all deployment config. GitHub Actions reads role ARNs
+  and bucket name from here via OIDC-authenticated API calls. Runtime
+  values (spring profile, DB host, Redis host) are resolved by ECS at
+  task launch via secrets.valueFrom — CI never touches those values.
+  The RDS credentials secret ARN is hardcoded in the ECS task
+  definition instead, since it's static per environment.
 
 Parameters:
   Environment:
@@ -51,19 +52,6 @@ Resources:
       Description: ECS task role ARN
       Value:
         Fn::ImportValue: !Sub "${Environment}-${ProjectName}-EcsTaskRoleArn"
-      Tags:
-        Environment: !Ref Environment
-        Project: !Ref ProjectName
-        ManagedBy: CloudFormation-GitSync
-
-  DbSecretArnParam:
-    Type: AWS::SSM::Parameter
-    Properties:
-      Name: !Sub "/${ProjectName}/${Environment}/db/secret-arn"
-      Type: String
-      Description: Secrets Manager ARN for RDS credentials — read by CI to populate the ECS task definition's secrets.valueFrom
-      Value:
-        Fn::ImportValue: !Sub "${Environment}-${ProjectName}-DBSecretArn"
       Tags:
         Environment: !Ref Environment
         Project: !Ref ProjectName
