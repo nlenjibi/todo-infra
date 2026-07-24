@@ -23,7 +23,7 @@ flowchart TB
                 NAT["NAT Gateway"]
             end
             subgraph PubB["Public Subnet AZ-b  10.0.2.0/24"]
-                ALB["Application\nLoad Balancer\n:80 prod  :9090 test"]
+                ALB["Application\nLoad Balancer\n:80 prod"]
             end
 
             subgraph EcsA["ECS Private Subnet AZ-a  10.0.3.0/24"]
@@ -116,7 +116,7 @@ flowchart TB
 
 | SG | Inbound | From |
 |----|---------|------|
-| ALB SG | 80, 9090 | 0.0.0.0/0 |
+| ALB SG | 80 | 0.0.0.0/0 |
 | ECS SG | 8080 | ALB SG only |
 | RDS Proxy SG | 5432 | ECS SG only |
 | RDS SG | 5432 | RDS Proxy SG only |
@@ -138,7 +138,7 @@ ECR push ──► EventBridge rule
                      └─► Deploy: CodeDeploy (Blue/Green)
                            ├─► Register new task definition
                            ├─► Launch Green tasks
-                           ├─► Health check via :9090 test listener
+                           ├─► Health check on Green tasks
                            ├─► Shift traffic :80 Blue → Green
                            └─► Terminate Blue tasks (after 10 min)
 ```

@@ -38,16 +38,18 @@ Resources:
           Value: CloudFormation-GitSync
 
   # ── ElastiCache Redis Replication Group ────────────────────────
-  # Single-node (NumCacheClusters: 1) with auto-failover disabled for
-  # cost efficiency. Subnets span two AZs for subnet group compliance.
+  # Two nodes (primary + replica) with auto-failover enabled, matching
+  # the Multi-AZ HA posture already used for ALB/ECS/RDS. Subnets span
+  # two AZs so the replica lands in eu-west-1b.
   # At-rest encryption enabled; in-transit disabled for simplicity
   # (traffic stays within VPC private subnets).
   RedisCluster:
     Type: AWS::ElastiCache::ReplicationGroup
     Properties:
       ReplicationGroupDescription: !Sub "${Environment}-${ProjectName} Redis cache"
-      AutomaticFailoverEnabled: false
-      NumCacheClusters: 1
+      AutomaticFailoverEnabled: true
+      MultiAZEnabled: true
+      NumCacheClusters: 2
       CacheNodeType: !Ref CacheNodeType
       Engine: redis
       EngineVersion: !Ref EngineVersion

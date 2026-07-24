@@ -13,19 +13,15 @@ Parameters:
   AppPort:
     Type: Number
     Default: 8080
-  TestListenerPort:
-    Type: Number
-    Default: 9090
 
 Resources:
 
   # ── ALB Security Group ─────────────────────────────────────────
-  # Public-facing: allows HTTP (80) production traffic and port 9090
-  # for CodeDeploy's green-slot validation traffic.
+  # Public-facing: allows HTTP (80) production traffic only.
   AlbSecurityGroup:
     Type: AWS::EC2::SecurityGroup
     Properties:
-      GroupDescription: ALB - HTTP from internet, test listener restricted to VPC
+      GroupDescription: ALB - HTTP from internet
       VpcId:
         Fn::ImportValue: !Sub "${Environment}-${ProjectName}-VpcId"
       SecurityGroupIngress:
@@ -34,19 +30,7 @@ Resources:
           ToPort: 80
           CidrIp: 0.0.0.0/0
           Description: HTTP production traffic
-        - IpProtocol: tcp
-          FromPort: !Ref TestListenerPort
-          ToPort: !Ref TestListenerPort
-          CidrIp:
-            Fn::ImportValue: !Sub "${Environment}-${ProjectName}-VpcCidr"
-          Description: CodeDeploy green-slot validation (VPC only)
-      SecurityGroupEgress:
-        - IpProtocol: tcp
-          FromPort: !Ref AppPort
-          ToPort: !Ref AppPort
-          CidrIp:
-            Fn::ImportValue: !Sub "${Environment}-${ProjectName}-VpcCidr"
-          Description: Forward to ECS tasks
+      
       Tags:
         - Key: Name
           Value: !Sub "${Environment}-${ProjectName}-alb-sg"
@@ -156,8 +140,10 @@ Resources:
         - IpProtocol: tcp
           FromPort: 443
           ToPort: 443
-          SourceSecurityGroupId: !Ref EcsSecurityGroup
-          Description: HTTPS from ECS tasks to endpoints
+         CidrIp:
+            Fn::ImportValue: !Sub "${Environment}-${ProjectName}-VpcCidr"
+          Description: HTTPS from within the VPC
+      
       Tags:
         - Key: Name
           Value: !Sub "${Environment}-${ProjectName}-endpoint-sg"

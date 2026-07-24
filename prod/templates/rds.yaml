@@ -13,7 +13,7 @@ Parameters:
     Default: db.t3.micro
   DBName:
     Type: String
-    Default: photodb
+    Default: todoDB
   MultiAZ:
     Type: String
     Default: 'false'
