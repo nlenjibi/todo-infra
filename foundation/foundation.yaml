@@ -20,37 +20,6 @@ Parameters:
 
 Resources:
 
-  # ── CloudFormation Template Bucket ─────────────────────────────
-  # Holds prod/templates/*.yaml — master.yaml's nested stacks read
-  # TemplateURL from here. Pre-existing bucket, imported into this
-  # stack rather than created fresh (see import steps in the PR/docs).
-  TemplateBucket:
-    Type: AWS::S3::Bucket
-    DeletionPolicy: Retain
-    UpdateReplacePolicy: Retain
-    Properties:
-      BucketName: bem15-cloudformation-infra
-      VersioningConfiguration:
-        Status: Enabled
-      BucketEncryption:
-        ServerSideEncryptionConfiguration:
-          - ServerSideEncryptionByDefault:
-              SSEAlgorithm: AES256
-      PublicAccessBlockConfiguration:
-        BlockPublicAcls: true
-        BlockPublicPolicy: true
-        IgnorePublicAcls: true
-        RestrictPublicBuckets: true
-      Tags:
-        - Key: Name
-          Value: bem15-cloudformation-infra
-        - Key: Environment
-          Value: !Ref Environment
-        - Key: Project
-          Value: !Ref ProjectName
-        - Key: ManagedBy
-          Value: CloudFormation-GitSync
-
   # ── ECR Repository ─────────────────────────────────────────────
   Repository:
     Type: AWS::ECR::Repository
@@ -179,16 +148,6 @@ Resources:
           Value: CloudFormation-GitSync
 
 Outputs:
-  TemplateBucketName:
-    Value: !Ref TemplateBucket
-    Export:
-      Name: !Sub "${Environment}-${ProjectName}-TemplateBucketName"
-
-  TemplateBucketArn:
-    Value: !GetAtt TemplateBucket.Arn
-    Export:
-      Name: !Sub "${Environment}-${ProjectName}-TemplateBucketArn"
-
   RepositoryUri:
     Value: !GetAtt Repository.RepositoryUri
     Export:
