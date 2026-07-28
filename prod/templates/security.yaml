@@ -140,10 +140,9 @@ Resources:
         - IpProtocol: tcp
           FromPort: 443
           ToPort: 443
-         CidrIp:
+          CidrIp:
             Fn::ImportValue: !Sub "${Environment}-${ProjectName}-VpcCidr"
           Description: HTTPS from within the VPC
-      
       Tags:
         - Key: Name
           Value: !Sub "${Environment}-${ProjectName}-endpoint-sg"
